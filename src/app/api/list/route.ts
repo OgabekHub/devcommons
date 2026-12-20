@@ -46,6 +46,8 @@ export async function GET(req: NextRequest) {
     qb = qb.order("created_at", { ascending: false });
   }
 
+  qb = qb.order("id", { ascending: true });
+
   const from = page * LIST_PAGE_SIZE;
   const { data, error, count } = await qb.range(from, from + LIST_PAGE_SIZE - 1);
 

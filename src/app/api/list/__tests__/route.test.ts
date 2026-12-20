@@ -40,6 +40,19 @@ describe("GET /api/list", () => {
     expect(rangeMock).toHaveBeenCalledWith(0, 23);
   });
 
+  it.each([
+    ["newest", false],
+    ["oldest", true],
+    ["popular", false],
+  ] as const)("breaks %s ties by id before pagination", async (sort, ascending) => {
+    await GET(makeReq(`type=prompts&sort=${sort}&page=1`));
+    expect(builder.order.mock.calls).toEqual([
+      ...(sort === "popular" ? [["votes", { ascending: false }]] : []),
+      ["created_at", { ascending }],
+      ["id", { ascending: true }],
+    ]);
+  });
+
   it("applies page offset to range", async () => {
     await GET(makeReq("type=prompts&page=2"));
     expect(rangeMock).toHaveBeenCalledWith(48, 71);
