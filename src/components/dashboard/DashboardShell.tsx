@@ -16,7 +16,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       <Topbar onOpenMobileMenu={() => setMobileOpen(true)} />
       <div className="flex flex-1 min-h-0 w-full">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-        <main className="flex-1 min-w-0 overflow-y-auto px-4 md:px-8 py-6">
+        <main id="main-content" className="flex-1 min-w-0 overflow-y-auto px-4 md:px-8 py-6">
           <div className="max-w-[1600px] w-full mx-auto">
             {children}
           </div>
