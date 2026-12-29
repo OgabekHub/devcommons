@@ -1,111 +1,87 @@
 <div align="center">
-  <img src="public/new-logo.png" alt="DevCommons Logo" width="120" height="120">
-  <h1 align="center">DevCommons 🚀</h1>
+  <img src="public/new-logo.png" alt="DevCommons Logo" width="112" height="112">
+  <h1 align="center">DevCommons</h1>
   <p align="center">
-    <strong>An Open-Source Hub for Code Snippets, Live Code Execution, and AI Prompts</strong><br>
-    <em>Empowering developers and AI engineers globally to share, test, and innovate together.</em>
+    <strong>The Open-Source Registry for Verified AI Agent Skills, Rules &amp; Specs</strong><br>
+    <em>Write once. Audit automatically. Install into any AI coding agent via CLI or MCP.</em>
   </p>
 
   <p align="center">
-    🌐 <b>English</b> | <a href="README.uz.md">🇺🇿 O'zbek</a>
-  </p>
-
-  <p align="center">
-    <a href="https://github.com/OgabekHub/devcommons/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
     <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js" alt="Next.js"></a>
-    <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3ECF8E?logo=supabase" alt="Supabase"></a>
-    <a href="https://github.com/OgabekHub/devcommons/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/AI_PRs-Welcomed_%F0%9F%A4%96-8A2BE2" alt="AI PRs Welcome"></a>
-    <a href="https://devcommons.vercel.app"><img src="https://img.shields.io/badge/Vercel-Deployed-000000?logo=vercel" alt="Vercel"></a>
-  </p>
-
-  <p align="center">
-    <a href="#-features">Features</a> •
-    <a href="#-tech-stack">Tech Stack</a> •
-    <a href="#-quickstart">Quickstart</a> •
-    <a href="CONTRIBUTING.md">Contributing</a> •
-    <a href="README.uz.md">🇺🇿 O'zbekiston</a>
+    <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-Postgres%20%26%20Auth-3ECF8E?logo=supabase" alt="Supabase"></a>
+    <a href="PLAN.md"><img src="https://img.shields.io/badge/Status-Open%20Source-10b981" alt="Open Source"></a>
   </p>
 </div>
 
 ---
 
-## 🌟 About The Project
+## Why DevCommons?
 
-**DevCommons** is a state-of-the-art open-source platform designed for the global software development and AI engineering community. It allows engineers to effortlessly organize, discover, live-test, and distribute high-performance **Code Snippets** and production-ready **AI Prompts** (for ChatGPT, Claude, Gemini, and deep research agents).
+As AI coding agents take over boilerplate generation, developers no longer struggle to find code snippets — they struggle with **fragmented, unverified AI context** across tools (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurf/rules/*.md`, `SKILL.md`).
 
-Originally seeded with love by Uzbekistan's thriving engineering ecosystem, DevCommons is built from day one for international scale with full localization across 3 languages, high-precision typography, and zero-layout-shift design architecture.
+DevCommons solves this with a **future-proof, tool-agnostic registry**:
 
----
-
-## ✨ Features
-
-- 🖥️ **Monaco Code Editor:** Powerful VS Code-powered editing experience with intelligent syntax highlighting and keybindings.
-- ⚡ **Sandpack Live Preview:** Execute React, Node.js, TypeScript, or Vanilla JavaScript code directly inside your browser without local server setup!
-- 🤖 **AI Prompts & Quick Templates:** 6+ one-click architectural boilerplate templates (React Components, Next.js API Routes, Express Servers, Python FastAPI, Dockerfiles, SQL schemas).
-- 🎨 **Zero-Shift Premium UI/UX:** Crafted with strict visual consistency—no jittery layout jumps or distracting transformations during hover states. Pure glassmorphism and modern dark aesthetic.
-- 🌍 **Internationalization (i18n):** Seamlessly switch between **English**, **Uzbek (O'zbek)**, and **Russian (Русский)** with complete URL-routed localization via `next-intl`.
-- 📊 **Vercel-Style Developer Profiles:** Comprehensive metrics, public tabs, activity stats, and bookmarked collections designed for professional sharing.
-- 🔐 **GitHub Auth & API Keys:** Single-click OAuth authentication via Supabase with custom developer API token management.
+- **Canonical Package Format + Adapters** (`src/lib/registry/adapters.ts`): store knowledge once and render for any AI tool or future agent format.
+- **Standard MCP JSON-RPC 2.0 Server** (`/api/v1/mcp`): supports `initialize`, `ping`, `tools/list`, and `tools/call` with `devcommons_search`, `devcommons_pull`, `devcommons_audit`, and `devcommons_list_targets`.
+- **Universal CLI** (`packages/cli`): install into one or multiple IDE/agent targets with built-in path traversal protection.
+- **Automated Security Scanner & Token Footprint** (`src/lib/registry/scanner.ts`): checks for prompt injection, secret leakage, dangerous shell commands, and estimates token budget (`compact` / `medium` / `heavy`).
+- **Agent-First Discovery** (`/llms.txt`): machine-readable index with safety status and token tiers.
 
 ---
 
-## 🛠️ Tech Stack
+## Quick Usage
 
-- **Framework:** [Next.js 14](https://nextjs.org/) (App Router, SSR & React Server Components)
-- **Database & Auth:** [Supabase](https://supabase.com/) (PostgreSQL, Row Level Security, Github OAuth)
-- **Styling & Tokens:** Vanilla CSS & Tailwind CSS (Custom design system with strict zero-jitter primitives)
-- **Code Engines:** `@monaco-editor/react`, `@codesandbox/sandpack-react`, PrismJS
-- **Internationalization:** `next-intl`
-- **UI Animation & Icons:** `framer-motion`, `lucide-react`
-
----
-
-## 🚀 Quickstart Guide
-
-Running DevCommons locally for testing, learning, or contributing takes less than 3 minutes:
-
-### 1. Clone the repository
+### CLI
 ```bash
-git clone https://github.com/OgabekHub/devcommons.git
-cd devcommons
+# List supported target adapters
+devcommons targets
+
+# Search the registry
+devcommons search "nextjs rls"
+
+# Install into one or multiple AI tool formats
+devcommons add nextjs-rls --target agents,claude,cursor
 ```
 
-### 2. Install dependencies
+### Supported Targets
+| Target ID | Output Path | Purpose |
+|:---|:---|:---|
+| `agents` | `AGENTS.md` | Universal open instruction file |
+| `claude` | `CLAUDE.md` | Claude Code project instructions |
+| `cursor` | `.cursor/rules/<slug>.mdc` | Cursor scoped rules with YAML frontmatter |
+| `windsurf` | `.windsurf/rules/<slug>.md` | Windsurf project rules |
+| `skill` | `.agents/skills/<slug>/SKILL.md` | Portable Agent Skill package |
+| `raw` | Original filename(s) | Unwrapped package files |
+
+### MCP Endpoint
+- `GET /api/v1/mcp` — server info, tools, and supported targets
+- `POST /api/v1/mcp` — standard JSON-RPC 2.0 endpoint
+
+---
+
+## Contributing Packages (PR-First)
+
+Curated, portable starter packages live under [`registry/packages/`](registry/packages/). See [`registry/README.md`](registry/README.md) to submit a new skill, rule, or spec via Pull Request.
+
+See [`PLAN.md`](PLAN.md) for the multi-year architecture roadmap and progress checklist.
+
+---
+
+## Local Development
+
 ```bash
 npm install
-```
-
-### 3. Configure environment variables (`.env.local`)
-Create a `.env.local` file in the root directory and add your Supabase credentials:
-```env
-NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-```
-
-### 4. Start the development server
-```bash
+cp .env.example .env.local # configure Supabase credentials
 npm run dev
 ```
-Open your browser and navigate to `http://localhost:3000`. Welcome to **DevCommons**!
 
----
+Verify types and tests:
+```bash
+npx tsc --noEmit
+npm test
+```
 
-## 🤝 Contributing & "AI PRs Welcome!"
+## License
 
-We welcome developers, designers, and AI engineers of all backgrounds to join our community and submit contributions! 
-
-> **🤖 AI / Vibe-coded PRs strictly welcomed and encouraged!**
-> Whether you code by hand or leverage autonomous AI coding agents (Claude Dev, Antigravity, Cursor, Devin, ChatGPT), we gladly accept high-quality, verified Pull Requests!
-
-Before submitting, please read our concise [CONTRIBUTING.md](CONTRIBUTING.md) guide to familiarize yourself with our **Zero-Shift UI guidelines** and strict build verification process.
-
----
-
-## 📝 License
-
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
-
----
-
-> Last updated: 2026-08-06
+MIT License — 100% Free & Open Source.

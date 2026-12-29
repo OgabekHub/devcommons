@@ -186,10 +186,10 @@ export default function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
             <Gem className="h-4 w-4 text-brand" />
             <div>
               <p className="text-xs font-semibold text-zinc-300 group-hover:text-fg transition-colors">
-                {locale === "uz" ? "Pro & B2B Tariflar" : "Pro & B2B Tiers"}
+                {locale === "uz" ? "100% Bepul & Open Source" : "100% Free & Open Source"}
               </p>
               <p className="text-[10px] text-zinc-600">
-                {locale === "uz" ? "Jamoa uchun yuklash" : "Upgrade your workspace"}
+                {locale === "uz" ? "MIT · Hissa qo'shing" : "MIT · Contribute via PR"}
               </p>
             </div>
           </div>

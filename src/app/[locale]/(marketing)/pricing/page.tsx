@@ -1,241 +1,147 @@
 "use client";
 
-import React, { useState } from "react";
-import { useTranslations } from "next-intl";
-import { CheckCircle2, Zap, Users, Sparkles, ArrowRight, Shield, Star } from "lucide-react";
+import React from "react";
+import { useLocale } from "next-intl";
+import {
+  CheckCircle2,
+  GitBranch,
+  Heart,
+  ShieldCheck,
+  Terminal,
+  Sparkles,
+  ExternalLink,
+  ArrowRight,
+} from "lucide-react";
 import { Link } from "@/i18n/routing";
 
-export default function PricingPage() {
-  const t = useTranslations("Pricing");
-  const [isYearly, setIsYearly] = useState(false);
+export default function OpenSourcePage() {
+  const locale = useLocale();
+  const isUz = locale === "uz";
+
+  const pillars = [
+    {
+      icon: Terminal,
+      title: isUz ? "Universal CLI & Adapterlar" : "Universal CLI & Adapters",
+      desc: isUz
+        ? "Bitta paketni AGENTS.md, CLAUDE.md, .cursor/rules/*.mdc, Windsurf yoki SKILL.md formatiga bir buyruq bilan o'rnating."
+        : "Install any package as AGENTS.md, CLAUDE.md, .cursor/rules/*.mdc, Windsurf, or SKILL.md in a single command.",
+    },
+    {
+      icon: ShieldCheck,
+      title: isUz ? "Avtomatik Security Scanner" : "Automated Security Scanner",
+      desc: isUz
+        ? "Prompt injection, maxfiy kalitlar sizib chiqishi, xavfli shell buyruqlari va path traversal bo'yicha real vaqt tekshiruvi."
+        : "Deterministic checks for prompt injection, secret leakage, dangerous shell commands, and path traversal.",
+    },
+    {
+      icon: Sparkles,
+      title: isUz ? "Standart MCP Server & llms.txt" : "Standard MCP Server & llms.txt",
+      desc: isUz
+        ? "AI agentlar JSON-RPC 2.0 MCP protokoli va /llms.txt orqali DevCommons'dan to'g'ridan-to'g'ri bilim tortib oladi."
+        : "Let AI agents discover, audit, and pull skills directly over standard JSON-RPC 2.0 MCP and /llms.txt.",
+    },
+  ];
+
+  const included = isUz
+    ? [
+        "100% bepul va MIT litsenziyali ochiq manba",
+        "Cheksiz ommaviy skill, rule, spec va workflow'lar",
+        "Universal CLI (`devcommons add --target ...`)",
+        "Standart MCP server (`devcommons_search`, `devcommons_pull`, `devcommons_audit`)",
+        "Har bir paket uchun Security Score va Token footprint",
+        "Hech qanday vendor lock-in yo'q — oddiy Markdown va JSON",
+      ]
+    : [
+        "100% free and MIT-licensed open source",
+        "Unlimited public skills, rules, specs & workflows",
+        "Universal CLI (`devcommons add --target ...`)",
+        "Standard MCP server (`devcommons_search`, `devcommons_pull`, `devcommons_audit`)",
+        "Automated Security Score & Token footprint on every package",
+        "Zero vendor lock-in — plain portable Markdown & JSON",
+      ];
 
   return (
     <div className="min-h-screen bg-surface">
-      {/* Subtle background texture */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-brand/5 rounded-full blur-[120px]" />
-      </div>
-
-      <div className="relative container mx-auto max-w-[1200px] px-4 py-20 pb-32 sm:px-6 lg:px-8">
-
-        {/* ── Header ── */}
+      <div className="relative container mx-auto max-w-[1100px] px-4 py-20 pb-28 sm:px-6 lg:px-8">
+        {/* Header */}
         <div className="mx-auto max-w-2xl text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 mb-6">
-            <Star className="h-3.5 w-3.5 text-brand fill-brand" />
-            <span className="text-xs font-semibold text-brand tracking-wide uppercase">Simple Pricing</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 mb-6">
+            <Heart className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="text-xs font-semibold text-emerald-400 tracking-wide uppercase">
+              {isUz ? "100% Bepul · Ochiq Manba" : "100% Free · Open Source"}
+            </span>
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-fg sm:text-5xl lg:text-6xl mb-5 leading-[1.1]">
-            {t("title")}
+          <h1 className="text-4xl font-black tracking-tight text-fg sm:text-5xl mb-5 leading-[1.1]">
+            {isUz
+              ? "To'lovsiz. Hamma uchun ochiq ekotizim."
+              : "Free Forever. Built in the Open."}
           </h1>
           <p className="text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
-            {t("subtitle")}
+            {isUz
+              ? "DevCommons — AI agent skill, rule va arxitektura spetsifikatsiyalari uchun ochiq registr. Hozirgi barcha vositalar — CLI, MCP, Security Scanner — mutlaqo bepul."
+              : "DevCommons is an open registry for AI agent skills, rules, and engineering specs. Every tool — CLI, MCP, and Security Scanner — is free for everyone under the MIT license."}
           </p>
         </div>
 
-        {/* ── Billing Toggle ── */}
-        <div className="flex justify-center mb-16">
-          <div className="flex items-center p-1 rounded-full bg-ink/5 border border-line gap-1">
-            <button
-              onClick={() => setIsYearly(false)}
-              className={`relative px-6 py-2 text-sm font-semibold rounded-full transition-all duration-200 ${
-                !isYearly
-                  ? "bg-ink/10 text-fg shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
+        {/* Pillars */}
+        <div className="grid md:grid-cols-3 gap-5 mb-12">
+          {pillars.map(({ icon: Icon, title, desc }) => (
+            <div
+              key={title}
+              className="rounded-2xl bg-surface-subtle border border-line p-6 flex flex-col gap-3"
             >
-              {t("monthly")}
-            </button>
-            <button
-              onClick={() => setIsYearly(true)}
-              className={`relative px-6 py-2 text-sm font-semibold rounded-full transition-all duration-200 ${
-                isYearly
-                  ? "bg-ink/10 text-fg shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
-            >
-              {t("yearly")}
-              <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider text-emerald-900 bg-emerald-400">
-                −20%
-              </span>
-            </button>
-          </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 border border-brand/20">
+                <Icon className="h-5 w-5 text-brand" />
+              </div>
+              <h2 className="text-base font-bold text-fg">{title}</h2>
+              <p className="text-sm text-zinc-400 leading-relaxed">{desc}</p>
+            </div>
+          ))}
         </div>
 
-        {/* ── Pricing Cards ── */}
-        <div className="grid md:grid-cols-3 gap-5 items-start max-w-5xl mx-auto">
-
-          {/* ── FREE ── */}
-          <div className="group relative rounded-2xl bg-surface-subtle border border-line p-7 flex flex-col hover:border-line-strong transition-all duration-300 hover:bg-surface-subtle">
-            {/* tier label */}
-            <div className="mb-6">
-              <span className="inline-block px-2.5 py-1 rounded-lg bg-ink/5 text-zinc-400 text-[11px] font-bold uppercase tracking-widest border border-line mb-5">
-                {t("tier_free")}
+        {/* Open Source Card */}
+        <div className="rounded-2xl bg-surface-subtle border border-line p-8 md:p-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-line pb-8 mb-8">
+            <div>
+              <span className="inline-block px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-[11px] font-bold uppercase tracking-widest border border-brand/20 mb-3">
+                MIT License
               </span>
-              <div className="flex items-end gap-1.5">
-                <span className="text-5xl font-black text-fg leading-none">{t("tier_free_price")}</span>
-                <span className="text-zinc-600 text-sm font-medium mb-1">/mo</span>
-              </div>
-              <p className="mt-3 text-sm text-zinc-500 leading-relaxed min-h-[40px]">
-                {t("tier_free_desc")}
-              </p>
-            </div>
-
-            {/* CTA */}
-            <Link
-              href="/auth"
-              className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center border border-line bg-ink/5 hover:bg-ink/10 text-zinc-300 hover:text-fg transition-all mb-7 flex items-center justify-center gap-2 group/btn"
-            >
-              {t("btn_free")}
-              <ArrowRight className="h-4 w-4 opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all" />
-            </Link>
-
-            {/* Divider */}
-            <div className="border-t border-line pt-6">
-              <p className="text-[11px] font-semibold text-zinc-600 uppercase tracking-widest mb-4">What&apos;s included</p>
-              <div className="flex flex-col gap-3 text-sm text-zinc-400">
-                <FeatureRow icon="check">{t("feature_open_source")}</FeatureRow>
-                <FeatureRow icon="check">{t("feature_public_pull")}</FeatureRow>
-                <FeatureRow icon="check">{t("feature_community")}</FeatureRow>
-              </div>
-            </div>
-          </div>
-
-          {/* ── PRO (featured) ── */}
-          <div className="group relative rounded-2xl bg-[#0E0B1A] border border-brand/25 p-7 flex flex-col hover:border-brand/40 transition-all duration-300 shadow-[0_0_60px_rgba(107,78,255,0.08)] hover:shadow-[0_0_80px_rgba(107,78,255,0.14)]">
-            {/* Most popular badge — positioned INSIDE, not outside */}
-            <div className="flex items-start justify-between mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/15 text-brand text-[11px] font-bold uppercase tracking-widest border border-brand/20">
-                <Zap className="h-3 w-3 fill-current" />
-                {t("tier_pro")}
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-[10px] font-black uppercase tracking-wider border border-brand/15">
-                Popular
-              </span>
-            </div>
-
-            <div className="mb-6 -mt-2">
-              <div className="flex items-end gap-1.5">
-                <span className="text-5xl font-black text-fg leading-none">
-                  {isYearly ? "$9" : t("tier_pro_price")}
+              <div className="flex items-end gap-2">
+                <span className="text-5xl font-black text-fg leading-none">$0</span>
+                <span className="text-zinc-500 text-sm font-medium mb-1">
+                  {isUz ? "/ doimiy" : "/ forever"}
                 </span>
-                <span className="text-zinc-600 text-sm font-medium mb-1">/mo</span>
               </div>
-              {isYearly && (
-                <p className="text-xs text-emerald-400 font-semibold mt-1">Billed $108/year · Save $36</p>
-              )}
-              <p className="mt-3 text-sm text-zinc-400 leading-relaxed min-h-[40px]">
-                {t("tier_pro_desc")}
-              </p>
             </div>
 
-            {/* CTA */}
-            <button className="btn-primary w-full mb-7 group/btn">
-              <span>{t("btn_pro")}</span>
-              <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-0.5 transition-transform" />
-            </button>
-
-            {/* Features */}
-            <div className="border-t border-line pt-6">
-              <p className="text-[11px] font-semibold text-zinc-600 uppercase tracking-widest mb-4">Everything in Free, plus</p>
-              <div className="flex flex-col gap-3 text-sm text-zinc-300">
-                <FeatureRow icon="sparkle" accent="brand">{t("feature_private_rules")}</FeatureRow>
-                <FeatureRow icon="check" accent="brand">{t("feature_verified_market")}</FeatureRow>
-                <FeatureRow icon="check" accent="brand">{t("feature_mcp_advanced")}</FeatureRow>
-                <FeatureRow icon="check" accent="brand">{t("feature_public_pull")}</FeatureRow>
-              </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/cli" className="btn-primary group">
+                <span>{isUz ? "CLI & MCP ni sinash" : "Try CLI & MCP"}</span>
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <a
+                href="https://github.com/OgabekHub/devcommons"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                <GitBranch className="h-4 w-4" />
+                <span>{isUz ? "GitHub'da hissa qo'shish" : "Contribute on GitHub"}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
 
-          {/* ── TEAM ── */}
-          <div className="group relative rounded-2xl bg-[#080F13] border border-cyan-500/15 p-7 flex flex-col hover:border-cyan-500/30 transition-all duration-300 hover:bg-[#091318]">
-            <div className="mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 text-[11px] font-bold uppercase tracking-widest border border-cyan-500/15 mb-5">
-                <Users className="h-3 w-3" />
-                {t("tier_team")}
-              </span>
-              <div className="flex items-end gap-1.5">
-                <span className="text-5xl font-black text-fg leading-none">
-                  {isYearly ? "$39" : t("tier_team_price")}
-                </span>
-                <span className="text-zinc-600 text-sm font-medium mb-1">/mo/user</span>
-              </div>
-              {isYearly && (
-                <p className="text-xs text-emerald-400 font-semibold mt-1">Billed annually · Save 20%</p>
-              )}
-              <p className="mt-3 text-sm text-zinc-500 leading-relaxed min-h-[40px]">
-                {t("tier_team_desc")}
-              </p>
-            </div>
-
-            {/* CTA */}
-            <Link
-              href="/teams"
-              className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center border border-cyan-500/20 bg-cyan-500/8 hover:bg-cyan-500/15 text-cyan-300 hover:text-cyan-200 transition-all mb-7 flex items-center justify-center gap-2 group/btn"
-            >
-              {t("btn_team")}
-              <ArrowRight className="h-4 w-4 opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all" />
-            </Link>
-
-            {/* Features */}
-            <div className="border-t border-line pt-6">
-              <p className="text-[11px] font-semibold text-zinc-600 uppercase tracking-widest mb-4">Everything in Pro, plus</p>
-              <div className="flex flex-col gap-3 text-sm text-zinc-400">
-                <FeatureRow icon="sparkle" accent="cyan">{t("feature_team_space")}</FeatureRow>
-                <FeatureRow icon="check" accent="cyan">{t("feature_rbac")}</FeatureRow>
-                <FeatureRow icon="check" accent="cyan">{t("feature_priority_support")}</FeatureRow>
-                <FeatureRow icon="check" accent="cyan">{t("feature_private_rules")} (All Pro features)</FeatureRow>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Trust strip ── */}
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-zinc-600 text-xs font-medium">
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-zinc-700" />
-            <span>No credit card required</span>
-          </div>
-          <div className="w-px h-4 bg-ink/10 hidden sm:block" />
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-zinc-700" />
-            <span>Cancel anytime</span>
-          </div>
-          <div className="w-px h-4 bg-ink/10 hidden sm:block" />
-          <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-zinc-700" />
-            <span>Instant access after upgrade</span>
-          </div>
+          <ul className="grid sm:grid-cols-2 gap-3.5 text-sm text-zinc-300">
+            {included.map((item) => (
+              <li key={item} className="flex items-start gap-2.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ── helper ── */
-function FeatureRow({
-  children,
-  icon = "check",
-  accent,
-}: {
-  children: React.ReactNode;
-  icon?: "check" | "sparkle";
-  accent?: "brand" | "cyan";
-}) {
-  const colorMap = {
-    brand: "text-brand",
-    cyan: "text-cyan-400",
-    default: "text-zinc-600",
-  };
-  const color = accent ? colorMap[accent] : colorMap.default;
-
-  return (
-    <div className="flex items-start gap-2.5">
-      {icon === "sparkle" ? (
-        <Sparkles className={`h-4 w-4 shrink-0 mt-0.5 ${color}`} />
-      ) : (
-        <CheckCircle2 className={`h-4 w-4 shrink-0 mt-0.5 ${color}`} />
-      )}
-      <span className="leading-snug">{children}</span>
     </div>
   );
 }

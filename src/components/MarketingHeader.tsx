@@ -6,7 +6,7 @@ import { Link } from "@/i18n/routing";
 import dynamic from "next/dynamic";
 import { createSupabaseBrowser, isSupabaseConfigured } from "@/lib/supabase";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import { ArrowRight, Menu, X, Terminal, CreditCard } from "lucide-react";
+import { ArrowRight, Menu, X, Terminal, Heart } from "lucide-react";
 
 const LanguageSwitcher = dynamic(() => import("@/components/LanguageSwitcher"), { ssr: true });
 const ThemeToggle = dynamic(() => import("@/components/ThemeToggle"), { ssr: false });
@@ -72,8 +72,8 @@ export default function MarketingHeader() {
             href={"/pricing" as any}
             className="group flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-sm font-medium text-emerald-400 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-500/20"
           >
-            <CreditCard className="h-4 w-4" />
-            <span>{t("pricing")}</span>
+            <Heart className="h-4 w-4" />
+            <span>Open Source</span>
           </Link>
           <div className="mx-2 h-5 w-px bg-ink/10" aria-hidden="true" />
           <ThemeToggle />
@@ -136,8 +136,8 @@ export default function MarketingHeader() {
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 rounded-xl px-4 py-3 text-base font-medium text-emerald-400 hover:bg-ink/5"
             >
-              <CreditCard className="h-4 w-4" />
-              <span>{t("pricing")}</span>
+              <Heart className="h-4 w-4" />
+              <span>Open Source</span>
             </Link>
             <div className="my-2 h-px w-full bg-ink/10" />
             {user ? (
