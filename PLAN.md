@@ -41,4 +41,6 @@
 - [x] Replace `Pricing` prominence with *"100% Free & Open Source / Contribute"* (`pricing/page.tsx`, `MarketingHeader.tsx`, `Sidebar.tsx`)
 - [x] Update `README.md` to reflect the new Open Registry positioning (CLI, MCP, Security Scanner, `/llms.txt`)
 - [x] Add GitHub-native starter registry packages under `registry/packages/` (`registry/README.md` + 5 curated packages)
-- [ ] Optional: remove temporary root scripts (`check_db.js`, `delete_orphans.js`, `fix_labels.js`, `test-prism.js`, `add_i18n.js`) after reviewing if still needed locally
+- [x] Connect `registry/packages/` directly into Registry Service, CLI, MCP, and `/llms.txt` (`src/lib/registry/local.ts`)
+- [x] Display Security Score & Token Footprint badges in UI (`TrustBadges.tsx` on snippet/prompt detail pages)
+- [x] Remove temporary root scripts (`check_db.js`, `delete_orphans.js`, `fix_labels.js`, `test-prism.js`, `add_i18n.js`)

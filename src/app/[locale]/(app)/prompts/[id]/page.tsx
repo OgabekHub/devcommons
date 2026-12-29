@@ -17,6 +17,8 @@ import ForkButton from "@/components/ForkButton";
 import VersionHistoryModal from "@/components/VersionHistoryModal";
 import PromptPlayground from "@/components/PromptPlayground";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import TrustBadges from "@/components/TrustBadges";
+import { scanRegistryPackage, estimateTokens } from "@/lib/registry";
 
 interface Props {
   params: { id: string; locale: string };
@@ -151,6 +153,14 @@ export default async function PromptDetailPage({ params: { id, locale } }: Props
           {prompt.is_verified && (
             <VerifiedBadge isVerified={prompt.is_verified} />
           )}
+          <TrustBadges
+            safety={scanRegistryPackage({
+              content: prompt.content || "",
+              files: [{ path: "prompt.md", content: prompt.content || "", role: "prompt" }],
+            })}
+            tokenEstimate={estimateTokens(prompt.content || "")}
+            locale={locale}
+          />
           {prompt.tags?.map((tag: string) => (
             <span
               key={tag}

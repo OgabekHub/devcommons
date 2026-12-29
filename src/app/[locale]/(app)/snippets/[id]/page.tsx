@@ -20,6 +20,8 @@ import AgentConfigBadge from "@/components/AgentConfigBadge";
 import UsageStatsBadge from "@/components/UsageStatsBadge";
 import ForkButton from "@/components/ForkButton";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import TrustBadges from "@/components/TrustBadges";
+import { scanRegistryPackage, estimateTokens } from "@/lib/registry";
 
 // Prism'ga o'tgandan keyin CodeHighlighter SSR'ga mos — ssr:false KERAK EMAS
 // (kod server HTML'da darhol ko'rinadi); dynamic() esa Prism'ni alohida
@@ -175,6 +177,14 @@ export default async function SnippetDetailPage({ params: { id, locale } }: Prop
           {snippet.is_verified && (
             <VerifiedBadge isVerified={snippet.is_verified} />
           )}
+          <TrustBadges
+            safety={scanRegistryPackage({
+              content: snippet.code || "",
+              files: [{ path: "snippet.txt", content: snippet.code || "", role: "code" }],
+            })}
+            tokenEstimate={estimateTokens(snippet.code || "")}
+            locale={locale}
+          />
           {snippet.tags?.map((tag: string) => (
             <span
               key={tag}

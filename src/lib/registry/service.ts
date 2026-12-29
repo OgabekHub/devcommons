@@ -1,5 +1,6 @@
-import { createSupabasePublic } from "@/lib/supabase-server";
+import { createSupabasePublic, isSupabaseConfigured } from "@/lib/supabase-server";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
+import { loadLocalRegistryPackages } from "./local";
 import type { RegistryFile, RegistryPackage, RegistryPackageType } from "./types";
 
 const UUID_RE =
@@ -221,13 +222,39 @@ function sanitizeSearchTerm(raw: string): string {
   return raw.replace(/[%_,()]/g, " ").trim().slice(0, 100);
 }
 
+function matchesQuery(pkg: RegistryPackage, term: string): boolean {
+  const lower = term.toLowerCase();
+  return (
+    pkg.slug.toLowerCase().includes(lower) ||
+    pkg.title.toLowerCase().includes(lower) ||
+    pkg.description.toLowerCase().includes(lower) ||
+    pkg.tags.some((t) => t.toLowerCase().includes(lower))
+  );
+}
+
 /**
- * Looks up a canonical package by UUID or slug/title across
- * skill_bundles, snippets, and prompts. Returns null when not found.
+ * Looks up a canonical package by UUID, `registry:<slug>`, or slug/title
+ * across curated Git-backed `registry/packages/` and Supabase tables.
+ * Returns null when not found.
  */
 export async function getRegistryPackage(idOrSlug: string): Promise<RegistryPackage | null> {
   const query = idOrSlug.trim();
   if (!query) return null;
+
+  const lowerQuery = query.toLowerCase();
+  const localPackages = loadLocalRegistryPackages();
+  const normalizedSlug = lowerQuery.replace(/^registry:/, "");
+
+  // 1. Exact curated registry match (fast, zero DB round-trip)
+  const exactLocal = localPackages.find(
+    (pkg) => pkg.id.toLowerCase() === lowerQuery || pkg.slug === normalizedSlug
+  );
+  if (exactLocal) return exactLocal;
+
+  if (!isSupabaseConfigured) {
+    const fuzzyLocal = localPackages.find((pkg) => matchesQuery(pkg, normalizedSlug));
+    return fuzzyLocal ?? null;
+  }
 
   const supabase = createSupabasePublic();
 
@@ -257,11 +284,12 @@ export async function getRegistryPackage(idOrSlug: string): Promise<RegistryPack
   if (snippetRes.data?.[0]) return mapSnippet(snippetRes.data[0] as RawSnippetRow);
   if (promptRes.data?.[0]) return mapPrompt(promptRes.data[0] as RawPromptRow);
 
-  return null;
+  const fuzzyLocal = localPackages.find((pkg) => matchesQuery(pkg, term));
+  return fuzzyLocal ?? null;
 }
 
 /**
- * Searches across skill_bundles, snippets, and prompts and returns unified packages.
+ * Searches across curated Git-backed packages, skill_bundles, snippets, and prompts.
  */
 export async function searchRegistryPackages(
   rawQuery: string,
@@ -269,6 +297,14 @@ export async function searchRegistryPackages(
 ): Promise<RegistryPackage[]> {
   const term = sanitizeSearchTerm(rawQuery);
   if (!term) return [];
+
+  const localMatches = loadLocalRegistryPackages().filter((pkg) =>
+    matchesQuery(pkg, term)
+  );
+
+  if (!isSupabaseConfigured) {
+    return localMatches.slice(0, limit);
+  }
 
   const perTable = Math.max(1, Math.min(limit, 20));
   const supabase = createSupabasePublic();
@@ -287,21 +323,32 @@ export async function searchRegistryPackages(
       .limit(perTable),
   ]);
 
-  const combined: RegistryPackage[] = [
+  const seen = new Set<string>(localMatches.map((p) => p.slug));
+  const dbPackages: RegistryPackage[] = [
     ...((bundlesRes.data ?? []) as RawBundleRow[]).map(mapBundle),
     ...((snippetsRes.data ?? []) as RawSnippetRow[]).map(mapSnippet),
     ...((promptsRes.data ?? []) as RawPromptRow[]).map(mapPrompt),
-  ];
+  ].filter((pkg) => {
+    if (seen.has(pkg.slug)) return false;
+    seen.add(pkg.slug);
+    return true;
+  });
 
-  return combined.slice(0, limit);
+  return [...localMatches, ...dbPackages].slice(0, limit);
 }
 
 /**
- * Returns top/recent packages for discovery endpoints like /llms.txt.
+ * Returns curated Git-backed + top Supabase packages for discovery endpoints like /llms.txt.
  */
 export async function listFeaturedRegistryPackages(
   limitPerTable = 10
 ): Promise<RegistryPackage[]> {
+  const localPackages = loadLocalRegistryPackages();
+
+  if (!isSupabaseConfigured) {
+    return localPackages;
+  }
+
   const supabase = createSupabasePublic();
 
   const [bundlesRes, snippetsRes, promptsRes] = await Promise.all([
@@ -322,18 +369,25 @@ export async function listFeaturedRegistryPackages(
       .limit(limitPerTable),
   ]);
 
-  return [
+  const seen = new Set<string>(localPackages.map((p) => p.slug));
+  const dbPackages: RegistryPackage[] = [
     ...((bundlesRes.data ?? []) as RawBundleRow[]).map(mapBundle),
     ...((snippetsRes.data ?? []) as RawSnippetRow[]).map(mapSnippet),
     ...((promptsRes.data ?? []) as RawPromptRow[]).map(mapPrompt),
-  ];
+  ].filter((pkg) => {
+    if (seen.has(pkg.slug)) return false;
+    seen.add(pkg.slug);
+    return true;
+  });
+
+  return [...localPackages, ...dbPackages];
 }
 
 /**
  * Atomically increments used_count via service_role RPC when applicable.
  */
 export async function incrementPackageUsage(pkg: RegistryPackage): Promise<void> {
-  if (pkg.source_table === "skill_bundles") return;
+  if (pkg.source_table === "skill_bundles" || pkg.source_table === "registry") return;
   const admin = createSupabaseAdmin();
   if (!admin) return;
   const itemType = pkg.source_table === "snippets" ? "snippet" : "prompt";

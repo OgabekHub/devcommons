@@ -9,6 +9,7 @@ import {
   scanRegistryPackage,
   type RegistryPackage,
 } from "../index";
+import { loadLocalRegistryPackages } from "../local";
 
 const samplePackage: RegistryPackage = {
   schema_version: "1.0",
@@ -142,5 +143,18 @@ describe("token estimator", () => {
     expect(estimate.tier).toBe("compact");
     expect(estimate.lines).toBe(2);
     expect(estimate.characters).toBe(samplePackage.content.length);
+  });
+});
+
+describe("local Git-backed registry loader", () => {
+  it("loads curated Markdown packages from registry/packages/", () => {
+    const packages = loadLocalRegistryPackages();
+    expect(packages.length).toBeGreaterThanOrEqual(5);
+
+    const rls = packages.find((p) => p.slug === "nextjs-supabase-rls");
+    expect(rls).toBeDefined();
+    expect(rls!.source_table).toBe("registry");
+    expect(rls!.type).toBe("rule");
+    expect(rls!.tags).toEqual(expect.arrayContaining(["nextjs", "supabase", "security"]));
   });
 });

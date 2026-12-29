@@ -67,7 +67,7 @@ export interface RegistryPackage {
   content: string;
   files: RegistryFile[];
   metrics: RegistryPackageMetrics;
-  source_table: "skill_bundles" | "snippets" | "prompts";
+  source_table: "skill_bundles" | "snippets" | "prompts" | "registry";
   created_at?: string | null;
 }
 

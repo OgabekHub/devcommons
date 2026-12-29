@@ -5,7 +5,6 @@ import {
   listFeaturedRegistryPackages,
   scanRegistryPackage,
 } from "@/lib/registry";
-import { isSupabaseConfigured } from "@/lib/supabase-server";
 
 export const revalidate = 3600;
 
@@ -29,24 +28,22 @@ export async function GET() {
     "",
   ];
 
-  if (isSupabaseConfigured) {
-    try {
-      const packages = await listFeaturedRegistryPackages(10);
-      if (packages.length > 0) {
-        lines.push("## Featured Registry Packages");
-        for (const pkg of packages) {
-          const safety = scanRegistryPackage(pkg);
-          const tokenInfo = estimatePackageTokens(pkg);
-          const desc = pkg.description ? `: ${pkg.description.replace(/\r?\n/g, " ").slice(0, 140)}` : "";
-          lines.push(
-            `- [${pkg.title}](${baseUrl}/api/v1/cli/pull?id=${pkg.id}&target=raw) (\`${pkg.type}\`, slug: \`${pkg.slug}\`, safety: \`${safety.status}\` ${safety.score}/100, ~${tokenInfo.tokens} tok/${tokenInfo.tier})${desc}`
-          );
-        }
-        lines.push("");
+  try {
+    const packages = await listFeaturedRegistryPackages(10);
+    if (packages.length > 0) {
+      lines.push("## Featured Registry Packages");
+      for (const pkg of packages) {
+        const safety = scanRegistryPackage(pkg);
+        const tokenInfo = estimatePackageTokens(pkg);
+        const desc = pkg.description ? `: ${pkg.description.replace(/\r?\n/g, " ").slice(0, 140)}` : "";
+        lines.push(
+          `- [${pkg.title}](${baseUrl}/api/v1/cli/pull?id=${pkg.id}&target=raw) (\`${pkg.type}\`, slug: \`${pkg.slug}\`, safety: \`${safety.status}\` ${safety.score}/100, ~${tokenInfo.tokens} tok/${tokenInfo.tier})${desc}`
+        );
       }
-    } catch (error) {
-      console.error("llms.txt package fetch error:", error);
+      lines.push("");
     }
+  } catch (error) {
+    console.error("llms.txt package fetch error:", error);
   }
 
   lines.push(
