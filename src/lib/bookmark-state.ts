@@ -22,7 +22,19 @@ export function getCachedUser(): Promise<User | null> {
       userPromise = null;
     });
   }
-  userPromise ??= supabase.auth.getUser().then(({ data }) => data.user);
+  if (!userPromise) {
+    const request: Promise<User | null> = supabase.auth.getUser()
+      .then(({ data, error }) => {
+        if (error && error.name !== "AuthSessionMissingError") throw error;
+        return data.user;
+      })
+      .catch(() => {
+        // A late failure must not evict a newer session's lookup.
+        if (userPromise === request) userPromise = null;
+        return null;
+      });
+    userPromise = request;
+  }
   return userPromise;
 }
 
