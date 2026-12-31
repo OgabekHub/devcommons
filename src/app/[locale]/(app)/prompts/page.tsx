@@ -42,6 +42,7 @@ export default async function PromptsPage({ params: { locale } }: { params: { lo
         .from("prompts")
         .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
         .limit(LIST_PAGE_SIZE)
         .returns<Prompt[]>();
 

@@ -42,6 +42,7 @@ export default async function SnippetsPage({ params: { locale } }: { params: { l
         .from("snippets")
         .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
         .limit(LIST_PAGE_SIZE)
         .returns<Snippet[]>();
 
