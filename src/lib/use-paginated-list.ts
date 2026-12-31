@@ -83,6 +83,9 @@ export function usePaginatedList<T extends { id: string }>({
       firstRunRef.current = false;
       if (isDefault) return; // server bergan 1-sahifa yetarli
     }
+    // Invalidate the old page before the debounce timer starts.
+    requestIdRef.current += 1;
+    setLoading(true);
     const t = setTimeout(() => void fetchPage(0, false), query ? 350 : 0);
     return () => clearTimeout(t);
     // fetchPage filtr qiymatlaridan hosil — deplar quyida yetarli
